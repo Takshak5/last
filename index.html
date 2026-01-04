@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Birthday Letter</title>
+<style>
+body {margin:0; background:#111; font-family:Arial, sans-serif; overflow:hidden; color:white;}
+
+/* SPLASH SCREEN */
+#splash {
+    position: fixed; top:0; left:0; width:100%; height:100%;
+    background: linear-gradient(135deg,#FF69B4,#FFD700);
+    color:white; display:flex; justify-content:center; align-items:center;
+    flex-direction:column; font-size:40px; text-align:center; z-index:10;
+    opacity:1; transition:opacity 1s ease;
+}
+
+/* CELEBRATION */
+#celebration {
+    display:none; text-align:center; padding:50px;
+    background:linear-gradient(135deg,#FFD700,#FF69B4);
+    height:100vh; position:relative;
+}
+h1 {font-size:50px;text-shadow:2px 2px 5px #000;margin-top:50px;}
+.cake {font-size:100px; animation:bounce 1s infinite alternate;margin-top:30px;}
+@keyframes bounce {from{transform:translateY(0);}to{transform:translateY(-20px);}}
+#message {font-size:28px;margin-top:30px; min-height:60px; opacity:0; transition:opacity 1s ease;}
+.confetti {position:absolute;width:10px;height:10px;pointer-events:none;opacity:0.8;}
+
+/* CLICK TO START */
+#clickToStart {
+    position:fixed; top:0; left:0; width:100%; height:100%;
+    background: rgba(0,0,0,0.7); color:white;
+    display:flex; justify-content:center; align-items:center;
+    font-size:40px; cursor:pointer; z-index:200; text-align:center;
+}
+
+/* BALLOON SPLASH */
+#balloonSplash {
+    display:none; position:fixed; top:0; left:0; width:100%; height:100%;
+    background:linear-gradient(#87CEEB,#fff); z-index:30; overflow:hidden;
+}
+#balloonSplash h1 {text-align:center;margin-top:20px;}
+
+/* IMAGE DISPLAY */
+#imageDisplay {
+    display:none; text-align:center; background:#000; height:100vh; color:white;
+}
+#imageDisplay img {
+    max-width:80%; max-height:80%; margin-top:50px;
+    opacity:0; transition: opacity 1s ease, transform 5s ease; transform: scale(1);
+}
+#imageDisplay.show img {opacity:1; transform: scale(1.05);}
+#imageMessage {
+    font-size:28px;color:white;margin-top:20px;opacity:0;transition:opacity 1s ease;
+}
+#imageDisplay.show #imageMessage {opacity:1;}
+
+/* FIXED YELLOW BACKGROUND FOR LETTER */
+#yellowSplash {
+    position: fixed;
+    top:0; left:0;
+    width:100%; height:100%;
+    background:#FFD700;
+    z-index:50;
+    display:none;
+}
+
+/* LETTER CARD */
+#letterCard {
+    position: fixed;
+    top: 10%;
+    left: 50%;
+    transform: translateX(-50%) scaleY(0);
+    width: 80%;
+    max-width: 900px;
+    height: 500px;
+    background: #fdf0d5;
+    border: 5px solid #c2a66e;
+    border-radius: 15px;
+    box-shadow: 0 0 60px rgba(255, 215, 0, 0.7);
+    padding: 40px;
+    color: #000;
+    font-family: 'Papyrus', cursive;
+    font-size: 24px;
+    line-height: 1.8;
+    letter-spacing: 1px;
+    overflow-y: auto;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+    opacity: 0;
+    z-index: 100;
+    background-image: none;
+    background-size: cover;
+    transition: transform 1.5s ease, opacity 1.5s ease;
+}
+#letterCard.show {
+    transform: translateX(-50%) scaleY(1);
+    opacity: 1;
+}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+    <div>💖 The day my pani-puri was born 💖</div>
+    <div style="font-size:60px; margin-top:20px;">05/01/04</div>
+</div>
+
+<!-- CELEBRATION -->
+<div id="celebration">
+    <h1>🎉 Happy Birthday! 🎉</h1>
+    <div class="cake">🎂</div>
+    <div id="message"></div>
+</div>
+
+<!-- CLICK TO START -->
+<div id="clickToStart">Click anywhere to start the birthday celebration 🎵</div>
+
+<!-- BALLOON SPLASH -->
+<div id="balloonSplash">
+    <h1>🎈 Pop the balloons! 🎈</h1>
+</div>
+
+<!-- IMAGE DISPLAY -->
+<div id="imageDisplay">
+    <img id="slideImage" src="">
+    <div id="imageMessage"></div>
+</div>
+
+<!-- FIXED YELLOW BACKGROUND -->
+<div id="yellowSplash"></div>
+
+<!-- LETTER CARD -->
+<div id="letterCard">
+    <div id="letterContent"></div>
+</div>
+
+<script>
+// MUSIC
+const music = new Audio('music.mp3');
+music.loop = true;
+music.volume = 0.5;
+
+// CELEBRATION MESSAGES
+const messages = ["Wishing you a day full of joy! 🎈","May all your dreams come true! ✨","Enjoy every moment of your birthday! 🎉","Happiness, love, and cake for you! 🍰","Cheers to another amazing year! 🥳"];
+let msgIndex=0;
+function showNextMessage(){
+    const msgDiv=document.getElementById('message');
+    msgDiv.style.opacity=0;
+    setTimeout(()=>{
+        msgDiv.textContent=messages[msgIndex];
+        msgDiv.style.opacity=1;
+        msgIndex=(msgIndex+1)%messages.length;
+    },500);
+}
+
+// CONFETTI
+function startConfetti(){
+    const colors=['#FFD700','#FF69B4','#00FFFF','#FF4500','#ADFF2F','#FF1493'];
+    const num=100;
+    const confettiElements=[];
+    for(let i=0;i<num;i++){
+        const c=document.createElement('div');
+        c.classList.add('confetti');
+        c.style.backgroundColor=colors[Math.floor(Math.random()*colors.length)];
+        c.style.left=Math.random()*window.innerWidth+'px';
+        c.style.top=Math.random()*-window.innerHeight+'px';
+        c.style.width=5+Math.random()*10+'px';
+        c.style.height=c.style.width;
+        document.body.appendChild(c);
+        confettiElements.push({el:c,speed:1+Math.random()*3});
+    }
+    function animateConfetti(){
+        confettiElements.forEach(c=>{
+            let top=parseFloat(c.el.style.top);
+            top+=c.speed;
+            if(top>window.innerHeight){top=-10;c.el.style.left=Math.random()*window.innerWidth+'px';}
+            c.el.style.top=top+'px';
+        });
+        requestAnimationFrame(animateConfetti);
+    }
+    animateConfetti();
+}
+
+// CLICK TO START
+document.getElementById('clickToStart').addEventListener('click', ()=>{
+    document.getElementById('clickToStart').style.display='none';
+    music.play();
+
+    setTimeout(()=>{
+        const splash=document.getElementById('splash');
+        splash.style.opacity=0;
+        setTimeout(()=>{
+            splash.style.display='none';
+            const celebration=document.getElementById('celebration');
+            celebration.style.display='block';
+            startConfetti();
+            showNextMessage();
+            setInterval(showNextMessage,4000);
+            setTimeout(startBalloons,10000);
+        },1000);
+    },8000);
+});
+
+// BALLOONS + IMAGES
+const images=['image1.jpg','image2.jpg','image3.jpg','image4.jpg','image5.jpg'];
+const imageMessages=["Remember this fun moment! 😄","Another amazing memory! 💖","You look awesome here! 🎉","What a great day! ✨","Forever in our hearts! ❤️"];
+let imgIndex=0;
+
+function startBalloons(){
+    document.getElementById('celebration').style.display='none';
+    const balloonSplash=document.getElementById('balloonSplash');
+    balloonSplash.style.display='block';
+    createBalloon();
+}
+
+function createBalloon(){
+    if(imgIndex>=images.length) return;
+    const balloonSplash=document.getElementById('balloonSplash');
+    const balloon=document.createElement('div');
+    balloon.textContent='🎈';
+    balloon.style.position='absolute';
+    balloon.style.fontSize=(50+Math.random()*50)+'px';
+    balloon.style.left=Math.random()*80+'%';
+    balloon.style.top=(20+Math.random()*50)+'%';
+    balloon.style.cursor='pointer';
+    balloon.style.transition='transform 0.3s';
+    balloon.addEventListener('click', ()=>{
+        balloon.style.transform='scale(0)';
+        setTimeout(()=>balloon.remove(),300);
+        showImage(images[imgIndex],imageMessages[imgIndex]);
+        imgIndex++;
+    });
+    balloonSplash.appendChild(balloon);
+}
+
+function showImage(src,msg){
+    const balloonSplash=document.getElementById('balloonSplash');
+    const imageDisplay=document.getElementById('imageDisplay');
+    const img=document.getElementById('slideImage');
+    const imgMsg=document.getElementById('imageMessage');
+
+    balloonSplash.style.display='none';
+    imageDisplay.style.display='block';
+    img.src=src;
+    imgMsg.textContent=msg;
+    setTimeout(()=>imageDisplay.classList.add('show'),50);
+
+    setTimeout(()=>{
+        imageDisplay.classList.remove('show');
+        setTimeout(()=>{
+            imageDisplay.style.display='none';
+            if(imgIndex<images.length){
+                balloonSplash.style.display='block';
+                createBalloon();
+            } else showLetterCard();
+        },1000);
+    },5000);
+}
+
+// LETTER CARD
+function showLetterCard(){
+    const yellow = document.getElementById('yellowSplash');
+    yellow.style.display='block'; // fixed yellow background
+
+    const card=document.getElementById('letterCard');
+    const content=document.getElementById('letterContent');
+    content.innerHTML="";
+    card.classList.add('show');
+
+    const letter=`My Dearest Vidhi,
+
+From the very first day we met, my world changed in ways I never imagined. 
+Your smile, your laughter, the way you care for everyone around you — 
+everything about you brings warmth to my heart. Every moment with you 
+feels like a beautiful dream I never want to wake up from.
+
+I still remember all the little things we’ve shared — our talks that last 
+for hours, the silly jokes that only we understand, and the quiet moments 
+when just being near you feels like home. You’ve filled my life with joy, 
+love, and countless memories I will cherish forever.
+
+On this special day, I want to tell you how deeply I love you. You inspire 
+me to be a better person every day, and you make my heart feel full in 
+ways words can hardly capture. I am grateful for every smile, every hug, 
+every shared moment that reminds me how lucky I am to have you in my life.
+
+May this birthday be as beautiful and magical as you are, Vidhi. 
+May your dreams come true, your heart stay full, and may we continue 
+creating countless memories together. You are my everything, and I can’t 
+wait to celebrate many more birthdays with you.
+
+Forever yours,
+Takshak ❤️`;
+
+    let i=0;
+    function typeLetter(){
+        if(i<letter.length){
+            content.innerHTML += letter[i]==="\n"? "<br>": letter[i];
+            i++;
+            card.scrollTop = card.scrollHeight;
+            setTimeout(typeLetter,35);
+        }
+    }
+    typeLetter();
+}
+</script>
+</body>
+</html>
